@@ -1,6 +1,8 @@
 import bpy
 from typing import Callable
 from bpy.types import (Panel, Operator)
+from bpy.app.handlers import persistent
+
 
 bl_info = {
     "name": "Core Settings Panel Add-on",
@@ -122,10 +124,22 @@ class UI(Panel):
         col.operator(f"object.toggle_quality", text="Toggle Quality")
 
 
+@persistent
+def start_in_rendered_view(foo):
+    for workspace in bpy.data.workspaces:
+        for screen in workspace.screens:
+            for area in screen.areas:
+                if area.type == 'VIEW_3D':
+                    for space in area.spaces:
+                        if space.type == 'VIEW_3D':
+                            space.shading.type = 'RENDERED'
+
+
 def register():
     bpy.utils.register_class(UI)
     for operator in GodClass.return_classes():
         bpy.utils.register_class(operator)
+    bpy.app.handlers.load_post.append(start_in_rendered_view)
 
 
 def unregister():

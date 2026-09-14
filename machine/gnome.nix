@@ -64,11 +64,11 @@
 
   environment = {
     systemPackages = with pkgs; [
-    gnome-tweaks # Advanced gnome settings
+      gnome-tweaks # Advanced gnome settings
 
-    gnomeExtensions.blur-my-shell
-    gnomeExtensions.just-perfection
-    gnomeExtensions.dash-to-dock
+      gnomeExtensions.blur-my-shell
+      gnomeExtensions.just-perfection
+      gnomeExtensions.dash-to-dock
 
       libsForQt5.qt5ct
       kdePackages.qt6ct

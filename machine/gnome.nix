@@ -62,13 +62,32 @@
 
   # TODO: find a way to exclude custom package: "nixos-background-info"
 
-  environment.systemPackages = with pkgs; [
+  environment = {
+    systemPackages = with pkgs; [
     gnome-tweaks # Advanced gnome settings
 
     gnomeExtensions.blur-my-shell
     gnomeExtensions.just-perfection
     gnomeExtensions.dash-to-dock
-  ];
+
+      libsForQt5.qt5ct
+      kdePackages.qt6ct
+      adwaita-qt
+    ];
+    sessionVariables = {
+      QT_QPA_PLATFORMTHEME = "qt6ct";
+    };
+    etc = {
+      "xdg/qt5ct/qt5ct.conf".text = ''
+        [Appearance]
+        style=adwaita-dark
+      '';
+      "xdg/qt6ct/qt6ct.conf".text = ''
+        [Appearance]
+        style=adwaita-dark
+      '';
+    };
+  };
 
   # Enable KDE Connect. Do not use GSConnect (dedicated Gnome implementation) as its not working with dolphin
   programs.kdeconnect = {

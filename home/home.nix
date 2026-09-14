@@ -10,6 +10,7 @@
     ./modules/krita
     ./modules/vscode
     ./modules/blender
+    ./modules/qt_theme
   ];
 
   nixpkgs.config.allowUnfree = true;

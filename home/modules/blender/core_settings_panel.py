@@ -135,15 +135,21 @@ def start_in_rendered_view(foo):
                             space.shading.type = 'RENDERED'
 
 
+registered_classes = []
+
+
 def register():
     bpy.utils.register_class(UI)
     for operator in GodClass.return_classes():
         bpy.utils.register_class(operator)
+        registered_classes.append(operator)
     bpy.app.handlers.load_post.append(start_in_rendered_view)
 
 
 def unregister():
-    pass
+    bpy.utils.unregister_class(UI)
+    for operator in registered_classes:
+        bpy.utils.unregister_class(operator)
 
 
 if __name__ == "__main__":

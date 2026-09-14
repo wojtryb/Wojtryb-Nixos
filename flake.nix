@@ -9,16 +9,19 @@
     # Home manager
     home-manager.url = "github:nix-community/home-manager/release-26.05";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
+
+    blender-cuda.url = "github:adithyagenie/blender-cuda-nixos";
   };
 
   outputs = {
     self,
     nixpkgs,
     home-manager,
+    blender-cuda,
     ...
   } @ inputs: let
     system = "x86_64-linux";
-    pkgs-unstable = inputs.unstable.legacyPackages.${system};
+    pkgs-unstable = inputs.unstable.legacyPackages.${stdenv.hostPlatform.system};
   in {
     # NixOS configuration entrypoint
     nixosConfigurations = {
@@ -26,7 +29,15 @@
         inherit system;
         specialArgs = {inherit inputs; inherit pkgs-unstable;};
         # > Our main nixos configuration file <
-        modules = [./machine/configuration.nix];
+        # modules = [./machine/configuration.nix];
+        modules = [
+          ./machine/configuration.nix
+          ({ pkgs, ... }: {
+            environment.systemPackages = [
+              blender-cuda.packages.${pkgs.system}.blender-with-cuda-unstable
+            ];
+          })
+        ];
       };
     };
 

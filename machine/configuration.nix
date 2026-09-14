@@ -1,9 +1,4 @@
 { config, pkgs, ... }:
-let
-  unstableTarball =
-    fetchTarball
-      https://github.com/NixOS/nixpkgs/archive/nixos-unstable.tar.gz;
-in
 {
   imports = [
       ./hardware-configuration.nix
@@ -122,19 +117,16 @@ in
     # Core apps
     kdePackages.kate # Simple code editor
     kdePackages.konsole # Terminal
-    unstable.krita # 2D Painting
+    krita # 2D Painting
     inkscape # 2D Vector editing
-    (unstable.blender.override { # 3D modeling
-      cudaSupport = true;
-    })
     vscode # Advanced code editor
     spotify # Music
     firefox # Web
     mpv # Video playback
 
     # Programming packages
-    python312
-    python312Packages.pip
+    python314
+    python314Packages.pip
 
     # Utilities
     killall

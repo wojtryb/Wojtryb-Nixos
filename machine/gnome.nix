@@ -31,6 +31,7 @@
     # gnome-backgrounds # wallpapers
     # nautilus # required for file picking in other apps. TODO: find KDE replacement
     # gnome-control-center # settings - keep for now
+    # baobab # disk usage
 
     xdg-user-dirs # Home directory localization https://freedesktop.org/wiki/Software/xdg-user-dirs/
     xdg-user-dirs-gtk # Used to create the default bookmarks
@@ -40,7 +41,6 @@
     gnome-bluetooth
     gnome-tour # have mercy
     gnome-user-docs
-    baobab # disk usage
     epiphany # web browser
     gnome-text-editor
     gnome-calculator

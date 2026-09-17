@@ -6,3 +6,7 @@
 
 sudo nixos-rebuild switch --flake .#trybstation
 home-manager switch --flake .#wojtryb@trybstation --impure
+
+# Delete all old generations and update boot
+# sudo nix-collect-garbage --delete-old
+# sudo /run/current-system/bin/switch-to-configuration boot

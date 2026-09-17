@@ -21,7 +21,7 @@
     ...
   } @ inputs: let
     system = "x86_64-linux";
-    pkgs-unstable = inputs.unstable.legacyPackages.${stdenv.hostPlatform.system};
+    pkgs-unstable = inputs.unstable.legacyPackages.${system};
   in {
     # NixOS configuration entrypoint
     nixosConfigurations = {

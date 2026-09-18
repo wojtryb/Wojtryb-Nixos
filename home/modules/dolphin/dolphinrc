@@ -86,6 +86,11 @@ What=Content
 [Toolbar mainToolBar]
 ToolButtonStyle=IconOnly
 
+[UiSettings]
+ColorScheme=BreezeDark
+
 [ViewPropertiesDialog]
+2560x1440 screen: Height=760
+2560x1440 screen: Width=503
 DP-0 Height 3840x2160=715
 DP-0 Width 3840x2160=573

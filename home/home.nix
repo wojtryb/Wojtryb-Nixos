@@ -12,6 +12,7 @@
     ./modules/vscode
     ./modules/unison
     ./modules/scripts
+    ./modules/qt_theme
   ];
 
   nixpkgs.config.allowUnfree = true;

@@ -15,6 +15,8 @@ in
     };
   };
 
+  config.programs.firefox.configPath = "${config.xdg.configHome}/mozilla/firefox";
+
   config.programs.firefox.policies = {
     ExtensionSettings = {
       "*".installation_mode = "allowed";

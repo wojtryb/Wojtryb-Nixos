@@ -6,6 +6,7 @@ ExpandableFolders=false
 HighlightEntireRow=false
 LeftPadding=0
 RightPadding=0
+UseSystemFont=false
 
 [ExtractDialog]
 DP-0 Height 2560x1440=738
@@ -16,6 +17,8 @@ DirHistory[$e]=$HOME/Downloads/,$HOME/Desktop/
 BrowseThroughArchives=true
 ConfirmClosingMultipleTabs=false
 ConfirmClosingTerminalRunningProgram=false
+DoubleClickViewAction=none
+GlobalViewProps=false
 OpenNewTabAfterLastTab=true
 RememberOpenedTabs=false
 ShowFullPath=true
@@ -27,6 +30,12 @@ ViewPropsTimestamp=2022,12,4,19,7,49.792
 
 [Icons]
 Theme=candy-icons
+
+[IconsMode]
+UseSystemFont=false
+
+[InformationPanel]
+dateFormat=ShortFormat
 
 [KFileDialog Settings]
 Places Icons Auto-resize=false

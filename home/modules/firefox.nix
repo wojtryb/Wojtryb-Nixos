@@ -108,7 +108,7 @@ in
         "currentVersion" = 22;
         "newElementCount" = 5;
       };
-      "privacy.userContext.newTabContainerOnLeftClick.enabled" = true;
+      "privacy.userContext.newTabContainerOnLeftClick.enabled" = false;
       "devtools.debugger.remote-enabled" = true;
       "devtools.chrome.enabled" = true;
 

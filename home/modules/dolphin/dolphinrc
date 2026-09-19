@@ -5,7 +5,7 @@ DirectorySizeCount=false
 ExpandableFolders=false
 HighlightEntireRow=false
 LeftPadding=0
-RightPadding=0
+RightPadding=130
 UseSystemFont=false
 
 [ExtractDialog]
@@ -32,6 +32,7 @@ ViewPropsTimestamp=2022,12,4,19,7,49.792
 Theme=candy-icons
 
 [IconsMode]
+PreviewSize=192
 UseSystemFont=false
 
 [InformationPanel]

@@ -205,6 +205,33 @@
     PS1="\[\033[1;33m\]➜\[\033[$PROMPT_COLOR\] \w\[\033[1;33m\]:\[\033[0m\] "
   '';
 
+  # Remap some keyboard keys
+  # keyd is used instead of kanata which caused cursor glitches for krita color selector popup
+  services.keyd = {
+    enable = true;
+    keyboards = {
+      default = {
+        settings = {
+          main = {
+            # keyd list-keys
+
+          "pause" = "power";
+          #  "delete" = "print";
+          #  "home" = "delete";
+          #  "pageup" =  "noop";
+          #  "pagedown" =  "home";
+          #  "rightcontrol" =  "rightmouse";
+          #  "mute" =  "power";
+          #  "capslock" = "noop";
+          #  "f10" = "previoussong";
+          #  "f11" = "playpause";
+          #  "f12" = "nextsong";
+         };
+       };
+     };
+   };
+  };
+
   # Some programs need SUID wrappers, can be configured further or are
   # started in user sessions.
   # programs.mtr.enable = true;

@@ -168,6 +168,7 @@
     gimp
 
     # Utilities
+    imagemagick
     git
     killall
     htop

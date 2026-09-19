@@ -4,7 +4,7 @@ echo Konwersja mp4
 echo Wprowadz nazwe pliku bez rozszerzenia
 read name
 var1="$name"
-mp=".mov"
+mp=".mp4"
 out=".mkv"
 par1="$var1$mp"
 par2="$var1$out"

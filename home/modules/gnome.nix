@@ -11,6 +11,7 @@
   home.sessionVariables = {
     QT_STYLE_OVERRIDE = "adwaita-dark";
     QT_SCALE_FACTOR = 1.0;  # SCALE
+    HISTCONTROL="ignorespace"; # Ignore "cd" commands made by dolphin
   };
 
   gtk = {

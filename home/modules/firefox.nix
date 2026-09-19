@@ -61,6 +61,10 @@ in
               name = "YouTube";
               url = "https://www.youtube.com";
             }
+            {
+              name = "Synology";
+              url = "http://192.168.88.23:5000/";
+            }
           ];
         }
       ];

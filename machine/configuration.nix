@@ -2,8 +2,7 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ config, pkgs, ... }:
-
+{ config, pkgs, pkgs-unstable, ... }:
 {
   imports =
     [ # Include the results of the hardware scan.
@@ -175,7 +174,7 @@
     # python312
     # python312Packages.pip
 
-    davinci-resolve-studio
+    pkgs-unstable.davinci-resolve-studio
     unison
     mpv
     gimp

@@ -18,7 +18,10 @@
     ...
   } @ inputs: let
     system = "x86_64-linux";
-    pkgs-unstable = inputs.unstable.legacyPackages.${system};
+    pkgs-unstable = import inputs.unstable {
+      inherit system;
+      config.allowUnfree = true;
+    };
   in {
     # NixOS configuration entrypoint
     nixosConfigurations = {

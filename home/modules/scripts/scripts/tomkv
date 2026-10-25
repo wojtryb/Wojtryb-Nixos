@@ -1,3 +1,7 @@
 #!/usr/bin/env bash
 
-ffmpeg -i "$1" -c copy "${1%.*}".mkv
+# ffmpeg -i "$1" -c copy "${1%.*}".mkv
+
+for f in "$@"; do
+    ffmpeg -i "$f" -c copy "${f%.*}".mkv
+done

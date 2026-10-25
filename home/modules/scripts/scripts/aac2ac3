@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+
+# ffmpeg -i plik_wejsciowy.mkv -map 0:v -map 0:a:0 -map 0:s? -c copy -c:a ac3 -b:a 640k plik_wyjsciowy.mkv
+echo Konwersja audio aac do ac3
+echo Wprowadz nazwe pliku bez rozszerzenia
+read name
+var1="$name"
+mk=".mkv"
+out=".out.mkv"
+par1="$var1$mk"
+par2="$var1$out"
+
+ffmpeg -i $par1 -map 0:v -map 0:a:0 -map 0:s? -c copy -c:a ac3 -b:a 640k $par2
+echo Ukonczono, $par2

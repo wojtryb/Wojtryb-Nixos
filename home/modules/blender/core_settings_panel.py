@@ -47,11 +47,15 @@ class GodClass():
         pixel_size_map = {
             "CYCLES": {
                 False: "1",
-                True: "4",
+                True: "1",
             },
             "BLENDER_EEVEE": {
                 False: "2",
                 True: "2",
+            },
+            "BLENDER_WORKBENCH": {
+                False: "1",
+                True: "1",
             }
         }
         quality = handle.use_simplify
@@ -70,26 +74,35 @@ class GodClass():
                 obj["_Simplify"] = handle.use_simplify
 
     @classmethod
-    def toggle_render_engine(cls):
-        """Toggle between eevee and cycles render engine."""
-        handle = bpy.context.scene.render
-        if handle.engine == "CYCLES":
-            handle.engine = "BLENDER_EEVEE"
-        else:
-            handle.engine = "CYCLES"
-
+    def _update_after_engine_change(cls):
         # Adjust pixel size of rendering engine
         bpy.context.scene.render.preview_pixel_size = cls.get_pixel_size()
 
         # Notify every object with _Eevee property about the change of engine
         for obj in bpy.data.objects:
             if "_Eevee" in obj:
-                obj["_Eevee"] = handle.engine == "BLENDER_EEVEE"
+                obj["_Eevee"] = bpy.context.scene.render.engine == "BLENDER_EEVEE"
+
+    @classmethod
+    def pick_engine_workbench(cls):
+        bpy.context.scene.render.engine = "BLENDER_WORKBENCH"
+
+    @classmethod
+    def pick_engine_eevee(cls):
+        bpy.context.scene.render.engine = "BLENDER_EEVEE"
+        cls._update_after_engine_change()
+
+    @classmethod
+    def pick_engine_cycles(cls):
+        bpy.context.scene.render.engine = "CYCLES"
+        cls._update_after_engine_change()
 
     @classmethod
     def return_classes(cls):
         return [
-            cls._create_class(cls.toggle_render_engine),
+            cls._create_class(cls.pick_engine_workbench),
+            cls._create_class(cls.pick_engine_eevee),
+            cls._create_class(cls.pick_engine_cycles),
             cls._create_class(cls.toggle_quality),
         ]
 
@@ -103,7 +116,7 @@ class UI(Panel):
     bl_label = "Core Settings"
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
-    bl_category = "Core"
+    bl_category = "Scene"
 
     @classmethod
     def poll(self, context):
@@ -119,8 +132,10 @@ class UI(Panel):
         col.prop(bpy.data.scenes["Scene"].render, 'simplify_subdivision')
 
         col = layout.column(align=True)
-        col.operator(f"object.toggle_render_engine",
-                     text="Toggle Render Engine")
+        row = col.row(align=True)
+        row.operator(f"object.pick_engine_workbench", text="Workbench")
+        row.operator(f"object.pick_engine_eevee", text="EEVEE")
+        row.operator(f"object.pick_engine_cycles", text="Cycles")
         col.operator(f"object.toggle_quality", text="Toggle Quality")
 
 
@@ -143,7 +158,7 @@ def register():
     for operator in GodClass.return_classes():
         bpy.utils.register_class(operator)
         registered_classes.append(operator)
-    bpy.app.handlers.load_post.append(start_in_rendered_view)
+    # bpy.app.handlers.load_post.append(start_in_rendered_view)
 
 
 def unregister():

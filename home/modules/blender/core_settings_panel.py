@@ -1,7 +1,8 @@
 import bpy
+import math
+from collections import defaultdict
 from typing import Callable
 from bpy.types import (Panel, Operator)
-from bpy.app.handlers import persistent
 
 
 bl_info = {
@@ -97,12 +98,32 @@ class GodClass():
         bpy.context.scene.render.engine = "CYCLES"
         cls._update_after_engine_change()
 
+    ROTATIONS = defaultdict(lambda :0.0, {
+            "studio_small_01_8k.exr": -15.0,
+            "photo_studio_loft_hall_8k.exr": 107.0,
+            "spiaggia_di_mondello_8k.exr": 11.6,
+            "wooden_studio_07_4k.exr": 47.1,
+            "cape_hill_8k.exr": 63.0,
+            "ferndale_studio_02_4k.exr": 15.2,
+            "ferndale_studio_12_4k.exr": -20.0,
+            "ferndale_studio_10_4k.exr": -83.0,
+            "venice_sunset_8k.exr": -90.0,
+            "historic_cloister_passage_8k.exr": -21.5,
+        })
+
+    @classmethod
+    def rotate_studio_light(cls):
+        light = bpy.context.space_data.shading.studio_light
+        rotation = math.radians(cls.ROTATIONS[light])
+        bpy.context.space_data.shading.studiolight_rotate_z = rotation
+
     @classmethod
     def return_classes(cls):
         return [
             cls._create_class(cls.pick_engine_workbench),
             cls._create_class(cls.pick_engine_eevee),
             cls._create_class(cls.pick_engine_cycles),
+            cls._create_class(cls.rotate_studio_light),
             cls._create_class(cls.toggle_quality),
         ]
 
@@ -127,7 +148,9 @@ class UI(Panel):
 
         col = layout.column(align=True)
         col.prop(bpy.context.space_data.shading, 'studio_light')
-        col.prop(bpy.context.space_data.shading, 'studiolight_rotate_z')
+        row = col.row()
+        row.prop(bpy.context.space_data.shading, 'studiolight_rotate_z')
+        row.operator(f"object.rotate_studio_light", text="Rotate")
         col.prop(bpy.data.scenes["Scene"].render, 'preview_pixel_size')
         col.prop(bpy.data.scenes["Scene"].render, 'simplify_subdivision')
 

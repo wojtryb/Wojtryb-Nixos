@@ -2,7 +2,6 @@ import bpy
 import math
 from collections import defaultdict
 from typing import Callable
-from bpy.types import (Panel, Operator)
 
 
 bl_info = {
@@ -29,7 +28,7 @@ class GodClass():
     def _create_class(cls, execute: Callable[[], None]):
         snakecase_name = execute.__name__
 
-        ret = type(snakecase_name, (Operator,), {})
+        ret = type(snakecase_name, (bpy.types.Operator,), {})
 
         def decorated_execute(self, context):
             execute()
@@ -87,16 +86,22 @@ class GodClass():
     @classmethod
     def pick_engine_workbench(cls):
         bpy.context.scene.render.engine = "BLENDER_WORKBENCH"
+        bpy.context.space_data.shading.type = 'RENDERED'
+
 
     @classmethod
     def pick_engine_eevee(cls):
         bpy.context.scene.render.engine = "BLENDER_EEVEE"
         cls._update_after_engine_change()
+        bpy.context.space_data.shading.type = 'RENDERED'
+
 
     @classmethod
     def pick_engine_cycles(cls):
         bpy.context.scene.render.engine = "CYCLES"
         cls._update_after_engine_change()
+        bpy.context.space_data.shading.type = 'RENDERED'
+
 
     ROTATIONS = defaultdict(lambda :0.0, {
             "studio_small_01_8k.exr": -15.0,
@@ -109,6 +114,8 @@ class GodClass():
             "ferndale_studio_10_4k.exr": -83.0,
             "venice_sunset_8k.exr": -90.0,
             "historic_cloister_passage_8k.exr": -21.5,
+            "studio_garden_4k.exr": 119.0,
+            "pool_4k.exr": -115.0,
         })
 
     @classmethod
@@ -132,7 +139,7 @@ class GodClass():
 #    Panel in Object Mode
 # ------------------------------------------------------------------------
 
-class UI(Panel):
+class UI(bpy.types.Panel):
     bl_idname = "object.core_settings_panel"
     bl_label = "Core Settings"
     bl_space_type = "VIEW_3D"
@@ -150,7 +157,7 @@ class UI(Panel):
         col.prop(bpy.context.space_data.shading, 'studio_light')
         row = col.row()
         row.prop(bpy.context.space_data.shading, 'studiolight_rotate_z')
-        row.operator(f"object.rotate_studio_light", text="Rotate")
+        row.operator(f"object.rotate_studio_light", text="Set")
         col.prop(bpy.data.scenes["Scene"].render, 'preview_pixel_size')
         col.prop(bpy.data.scenes["Scene"].render, 'simplify_subdivision')
 
@@ -162,11 +169,32 @@ class UI(Panel):
         col.operator(f"object.toggle_quality", text="Toggle Quality")
 
 
+# NOTE this pie menu must have a keymap assigned to it
+
+# Go to preferences > Keymap > 3D View > 3D View (Global)
+# Add new keymap at the bottom of the section
+# `wm.call_menu_pie` in the first box
+# `VIEW_3D_EnginePie` in the second box
+
+class VIEW_3D_EnginePie(bpy.types.Menu):
+    bl_idname = "VIEW_3D_EnginePie"
+    bl_label = "Engine"
+
+    def draw(self, context):
+        layout = self.layout
+
+        pie = layout.menu_pie()
+        pie.operator("object.pick_engine_eevee", text="EEVEE")
+        pie.operator("object.pick_engine_cycles", text="Cycles")
+        pie.operator("object.pick_engine_workbench", text="Workbench")
+
+
 registered_classes = []
 
 
 def register():
     bpy.utils.register_class(UI)
+    bpy.utils.register_class(VIEW_3D_EnginePie)
     for operator in GodClass.return_classes():
         bpy.utils.register_class(operator)
         registered_classes.append(operator)
@@ -174,6 +202,7 @@ def register():
 
 def unregister():
     bpy.utils.unregister_class(UI)
+    bpy.utils.unregister_class(VIEW_3D_EnginePie)
     for operator in registered_classes:
         bpy.utils.unregister_class(operator)
 

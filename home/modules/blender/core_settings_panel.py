@@ -1,6 +1,6 @@
 import bpy
 import math
-from collections import defaultdict
+from pathlib import Path
 from typing import Callable
 
 
@@ -9,6 +9,62 @@ bl_info = {
     "blender": (5, 2, 1),
     "category": "Object",
 }
+
+
+class Lights:
+    def __init__(self, grouped_rotations: dict[str, dict[str, float]]) -> None:
+        self.grouped_rotations = grouped_rotations
+
+    @property
+    def rotations(self) -> dict[str, float]:
+        ret: dict[str, float] = {}
+        for group in self.grouped_rotations.values():
+            ret.update(group)
+        return ret
+
+    def __getitem__(self, name: str):
+        rotations = self.rotations
+        if name in rotations:
+            return self.rotations[name]
+        return 0.0
+
+
+ROTATIONS = Lights({
+    "STUDIO": {
+        "photo_studio_loft_hall_8k.exr": 107.0,
+        "studio_small_01_8k.exr": -15.0,
+        "ferndale_studio_10_4k.exr": -83.0,
+        "ferndale_studio_02_4k.exr": 15.2,
+        "ferndale_studio_04_4k.exr": 0.0,
+        "ferndale_studio_12_4k.exr": -20.0,
+        "studio_small_08_8k.exr": 0.0,
+        "pav_studio_02_4k.exr": 0.0,
+        "wooden_studio_07_4k.exr": 0.0,
+        "wooden_studio_10_4k.exr": 0.0,
+    },
+    "HARD OUTSIDE": {
+        "cape_hill_8k.exr": 63.0,
+        "studio_garden_4k.exr": 119.0,
+        "chinese_garden_4k.exr": 0.0,
+        "pond_4k.exr": 0.0,
+    },
+    "BEACH": {
+        "spiaggia_di_mondello_8k.exr": 11.6,
+        "alkantstrand_radio_station_2k.exr": 0.0,
+        "fransmanshoek_hill_2k.exr": 0.0,
+        "jongersfontein_rocks_2_2k.exr": 0.0,
+        "lighthouse_top_2k.exr": 0.0,
+        "st_blaize_cafe_01_2k.exr": 0.0,
+        "st_blaize_cafe_02_2k.exr": 0.0,
+    },
+    "SOFT OUTSIDE": {
+        "cannon_8k.exr": 0.0,
+        "venice_sunset_8k.exr": -90.0,
+        "pool_4k.exr": -115.0,
+        "snowy_forest_8k.exr": 0.0,
+        "historic_cloister_passage_8k.exr": 0.0,
+    },
+})
 
 
 def _update_denendencies():
@@ -22,7 +78,7 @@ def _update_denendencies():
         update_driver(obj)
 
 
-class GodClass():
+class GodClass:
 
     @classmethod
     def _create_class(cls, execute: Callable[[], None]):
@@ -96,7 +152,6 @@ class GodClass():
         bpy.context.space_data.shading.type = 'RENDERED'
         bpy.context.scene.view_settings.view_transform = 'AgX'
 
-
     @classmethod
     def pick_engine_cycles(cls):
         bpy.context.scene.render.engine = "CYCLES"
@@ -104,26 +159,10 @@ class GodClass():
         bpy.context.space_data.shading.type = 'RENDERED'
         bpy.context.scene.view_settings.view_transform = 'AgX'
 
-
-    ROTATIONS = defaultdict(lambda :0.0, {
-            "studio_small_01_8k.exr": -15.0,
-            "photo_studio_loft_hall_8k.exr": 107.0,
-            "spiaggia_di_mondello_8k.exr": 11.6,
-            "wooden_studio_07_4k.exr": 47.1,
-            "cape_hill_8k.exr": 63.0,
-            "ferndale_studio_02_4k.exr": 15.2,
-            "ferndale_studio_12_4k.exr": -20.0,
-            "ferndale_studio_10_4k.exr": -83.0,
-            "venice_sunset_8k.exr": -90.0,
-            "historic_cloister_passage_8k.exr": -21.5,
-            "studio_garden_4k.exr": 119.0,
-            "pool_4k.exr": -115.0,
-        })
-
     @classmethod
     def rotate_studio_light(cls):
         light = bpy.context.space_data.shading.studio_light
-        rotation = math.radians(cls.ROTATIONS[light])
+        rotation = math.radians(ROTATIONS[light])
         bpy.context.space_data.shading.studiolight_rotate_z = rotation
 
     @classmethod
@@ -133,8 +172,64 @@ class GodClass():
             cls._create_class(cls.pick_engine_eevee),
             cls._create_class(cls.pick_engine_cycles),
             cls._create_class(cls.rotate_studio_light),
-            cls._create_class(cls.toggle_quality),
-        ]
+            cls._create_class(cls.toggle_quality)]
+
+
+def register_light_property():
+    def format_name(name: str) -> str:
+        words = name.split("_")[:-1:]
+        return " ".join([word.capitalize() for word in words])
+    
+    def get_lights(scene, context):
+        fetched_lights = []
+        for full_path in bpy.context.preferences.studio_lights:
+            if full_path.type == 'WORLD':
+                fetched_lights.append(str(Path(full_path.name)))
+
+        items = []
+        for group, lights in ROTATIONS.grouped_rotations.items():
+            items.append(("", group, group))
+            for light in lights.keys():
+                if light in fetched_lights:
+                    items.append((light, format_name(light), light))
+
+        unassigned = []
+        for light in fetched_lights:
+            if light not in ROTATIONS.rotations:
+                unassigned.append((light, format_name(light), light))
+        if unassigned:
+            items.append(("", "Unassigned", "Unassigned"))
+            items.extend(unassigned)
+
+        return items
+
+    def get_biggest_area(workspace, type):
+        max_size = 0
+        next_area = None
+        for screen in workspace.screens:
+            for window in bpy.context.window_manager.windows:
+                if window.screen != screen:
+                    continue
+            for area in screen.areas:
+                if area.type == type:
+                    size = area.width * area.height
+                    if size > max_size:
+                        next_area = area
+                        max_size = size
+        return next_area
+
+    def on_update(self, context):
+        area = get_biggest_area(bpy.context.workspace, "VIEW_3D")
+        for space in area.spaces:
+            if space.type == 'VIEW_3D':
+                space.shading.studio_light = bpy.context.scene.studio_light
+                GodClass.rotate_studio_light()
+
+    bpy.types.Scene.studio_light = bpy.props.EnumProperty(
+        name="StudioLight",
+        description="Studio Light",
+        items=get_lights,
+        update=on_update)
 
 
 # ------------------------------------------------------------------------
@@ -156,7 +251,8 @@ class UI(bpy.types.Panel):
         layout = self.layout
 
         col = layout.column(align=True)
-        col.prop(bpy.context.space_data.shading, 'studio_light')
+        col.prop(context.scene, "studio_light", text="Light")
+
         split = col.split(factor=0.7)
         split.prop(bpy.context.space_data.shading, 'studiolight_rotate_z')
         split.operator(f"object.rotate_studio_light", text="Set")
@@ -197,6 +293,7 @@ registered_classes = []
 def register():
     bpy.utils.register_class(UI)
     bpy.utils.register_class(VIEW_3D_EnginePie)
+    register_light_property()
     for operator in GodClass.return_classes():
         bpy.utils.register_class(operator)
         registered_classes.append(operator)
@@ -205,6 +302,7 @@ def register():
 def unregister():
     bpy.utils.unregister_class(UI)
     bpy.utils.unregister_class(VIEW_3D_EnginePie)
+    del bpy.types.Scene.studio_light
     for operator in registered_classes:
         bpy.utils.unregister_class(operator)
 

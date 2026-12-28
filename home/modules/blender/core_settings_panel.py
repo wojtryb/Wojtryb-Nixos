@@ -1,5 +1,6 @@
 import bpy
 import math
+from itertools import count
 from pathlib import Path
 from typing import Callable
 
@@ -51,8 +52,8 @@ ROTATIONS = Lights({
     "BEACH": {
         "spiaggia_di_mondello_8k.exr": 11.6,
         "alkantstrand_radio_station_2k.exr": 0.0,
-        "fransmanshoek_hill_2k.exr": 0.0,
-        "jongersfontein_rocks_2_2k.exr": 0.0,
+        "fransmanshoek_hill_2k.exr": -26.6,
+        "jongersfontein_rocks_2_2k.exr": 159.0,
         "lighthouse_top_2k.exr": 0.0,
         "st_blaize_cafe_01_2k.exr": 0.0,
         "st_blaize_cafe_02_2k.exr": 0.0,
@@ -176,9 +177,15 @@ class GodClass:
 
 
 def register_light_property():
-    def format_name(name: str) -> str:
+    def create_menu_entry(name: str, count: int):
         words = name.split("_")[:-1:]
-        return " ".join([word.capitalize() for word in words])
+        display_name = " ".join([word.capitalize() for word in words])
+        return (
+            name,
+            display_name,
+            name,
+            bpy.types.UILayout.icon(bpy.context.preferences.studio_lights[name]),
+            count)
     
     def get_lights(scene, context):
         fetched_lights = []
@@ -187,16 +194,17 @@ def register_light_property():
                 fetched_lights.append(str(Path(full_path.name)))
 
         items = []
+        c = count()
         for group, lights in ROTATIONS.grouped_rotations.items():
             items.append(("", group, group))
             for light in lights.keys():
                 if light in fetched_lights:
-                    items.append((light, format_name(light), light))
+                    items.append(create_menu_entry(light, next(c)))
 
         unassigned = []
         for light in fetched_lights:
             if light not in ROTATIONS.rotations:
-                unassigned.append((light, format_name(light), light))
+                unassigned.append(create_menu_entry(light, next(c)))
         if unassigned:
             items.append(("", "Unassigned", "Unassigned"))
             items.extend(unassigned)

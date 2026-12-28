@@ -87,13 +87,14 @@ class GodClass():
     def pick_engine_workbench(cls):
         bpy.context.scene.render.engine = "BLENDER_WORKBENCH"
         bpy.context.space_data.shading.type = 'RENDERED'
-
+        bpy.context.scene.view_settings.view_transform = 'Standard'
 
     @classmethod
     def pick_engine_eevee(cls):
         bpy.context.scene.render.engine = "BLENDER_EEVEE"
         cls._update_after_engine_change()
         bpy.context.space_data.shading.type = 'RENDERED'
+        bpy.context.scene.view_settings.view_transform = 'AgX'
 
 
     @classmethod
@@ -101,6 +102,7 @@ class GodClass():
         bpy.context.scene.render.engine = "CYCLES"
         cls._update_after_engine_change()
         bpy.context.space_data.shading.type = 'RENDERED'
+        bpy.context.scene.view_settings.view_transform = 'AgX'
 
 
     ROTATIONS = defaultdict(lambda :0.0, {
@@ -155,9 +157,9 @@ class UI(bpy.types.Panel):
 
         col = layout.column(align=True)
         col.prop(bpy.context.space_data.shading, 'studio_light')
-        row = col.row()
-        row.prop(bpy.context.space_data.shading, 'studiolight_rotate_z')
-        row.operator(f"object.rotate_studio_light", text="Set")
+        split = col.split(factor=0.7)
+        split.prop(bpy.context.space_data.shading, 'studiolight_rotate_z')
+        split.operator(f"object.rotate_studio_light", text="Set")
         col.prop(bpy.data.scenes["Scene"].render, 'preview_pixel_size')
         col.prop(bpy.data.scenes["Scene"].render, 'simplify_subdivision')
 

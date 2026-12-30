@@ -16,7 +16,7 @@ class Separator:
     pass
 
 
-ROT_DICT = dict[str | Separator, float]
+ROT_DICT = dict[str | Separator, list[float]]
 
 
 class Lights:
@@ -30,60 +30,60 @@ class Lights:
             ret.update(group)
         return ret
 
-    def __getitem__(self, name: str):
+    def __getitem__(self, name: str) -> list[float]:
         rotations = self.rotations
         if name in rotations:
             return self.rotations[name]
-        return 0.0
+        return [0.0]
 
 
 ROTATIONS = Lights({
     "STUDIO": {
-        "photo_studio_loft_hall_8k.exr": 107.0,
-        "studio_small_01_8k.exr": -15.0,
-        Separator(): 0.0,
-        "ferndale_studio_10_4k.exr": -83.0,
-        "ferndale_studio_02_4k.exr": 15.2,
-        "ferndale_studio_04_4k.exr": 0.0,
-        "ferndale_studio_12_4k.exr": -20.0,
-        Separator(): 0.0,
-        "studio_small_08_8k.exr": 0.0,
-        "pav_studio_02_4k.exr": 0.0,
-        Separator(): 0.0,
-        "wooden_studio_07_4k.exr": 45.0,
-        "wooden_studio_10_4k.exr": 0.0,
+        "photo_studio_loft_hall_8k.exr": [107.0, -120.0, -77.1, -11.9, 1.3, 43.6],
+        "studio_small_01_8k.exr": [-15.0, 33.6, 76.4, 126.7, 177.4, -158.2, -100.6],
+        Separator(): [0.0],
+        "ferndale_studio_10_4k.exr": [-83.0, 64.8, 97.8, 177.2],
+        "ferndale_studio_02_4k.exr": [15.2],
+        "ferndale_studio_04_4k.exr": [0.0],
+        "ferndale_studio_12_4k.exr": [-20.0],
+        Separator(): [0.0],
+        "studio_small_08_8k.exr": [0.0],
+        "pav_studio_02_4k.exr": [0.0],
+        Separator(): [0.0],
+        "wooden_studio_07_4k.exr": [45.0],
+        "wooden_studio_10_4k.exr": [0.0],
     },
     "HARD OUTSIDE": {
-        "cape_hill_8k.exr": 63.0,
-        Separator(): 0.0,
-        "studio_garden_4k.exr": 119.0,
-        "chinese_garden_4k.exr": 0.0,
-        "pond_4k.exr": 0.0,
+        "cape_hill_8k.exr": [63.0, 102.2, 157.1, -130.2, -87.9],
+        Separator(): [0.0],
+        "studio_garden_4k.exr": [119.0, 160.2, -158.7, -118.9, 69.4, 89.0],
+        "chinese_garden_4k.exr": [0.0, -164.7, -115.6, -82.5],
+        "pond_4k.exr": [0.0, 29.1, 88.8, 148.5],
     },
     "BEACH": {
-        "spiaggia_di_mondello_8k.exr": 11.6,
-        "alkantstrand_radio_station_2k.exr": 0.0,
-        Separator(): 0.0,
-        "fransmanshoek_hill_2k.exr": -26.6,
-        "jongersfontein_rocks_2_2k.exr": 159.0,
-        Separator(): 0.0,
-        "lighthouse_top_2k.exr": 0.0,
-        "st_blaize_cafe_01_2k.exr": 0.0,
-        "st_blaize_cafe_02_2k.exr": 0.0,
+        "spiaggia_di_mondello_8k.exr": [11.6, 57.7, 91.9, 119.6, 149.3, 173.5, -149.7, -94.5, -52.4, -20.8],
+        "alkantstrand_radio_station_2k.exr": [0.0],
+        Separator(): [0.0],
+        "fransmanshoek_hill_2k.exr": [-26.6],
+        "jongersfontein_rocks_2_2k.exr": [159.0],
+        Separator(): [0.0],
+        "lighthouse_top_2k.exr": [0.0],
+        "st_blaize_cafe_01_2k.exr": [0.0],
+        "st_blaize_cafe_02_2k.exr": [0.0],
     },
     "SOFT OUTSIDE": {
-        "cannon_8k.exr": 0.0,
-        "venice_sunset_8k.exr": -90.0,
-        "snowy_forest_8k.exr": 0.0,
-        Separator(): 0.0,
-        "historic_cloister_passage_8k.exr": 0.0,
-        "pool_4k.exr": -115.0,
-        Separator(): 0.0,
-        "urban_street_01_4k.exr": 50.1,
-        "urban_alley_01_4k.exr": -98.7,
-        "venetian_crossroads_4k.exr": -102.0,
-        "cobblestone_street_night_2k.exr": -74.6,
-        "red_wall_4k.exr": 60.0,
+        "cannon_8k.exr": [0.0],
+        "venice_sunset_8k.exr": [-90.0],
+        "snowy_forest_8k.exr": [0.0],
+        Separator(): [0.0],
+        "historic_cloister_passage_8k.exr": [0.0],
+        "pool_4k.exr": [-115.0],
+        Separator(): [0.0],
+        "urban_street_01_4k.exr": [50.1],
+        "urban_alley_01_4k.exr": [-98.7],
+        "venetian_crossroads_4k.exr": [-102.0, -29.2, 10.5, 46.56, 146.9],
+        "cobblestone_street_night_2k.exr": [-74.6],
+        "red_wall_4k.exr": [60.0],
     },
 })
 
@@ -181,10 +181,30 @@ class GodClass:
         bpy.context.scene.view_settings.view_transform = 'AgX'
 
     @classmethod
-    def rotate_studio_light(cls):
+    def reset_light_rotation(cls):
         light = bpy.context.space_data.shading.studio_light
-        rotation = math.radians(ROTATIONS[light])
+        rotation = math.radians(ROTATIONS[light][0])
         bpy.context.space_data.shading.studiolight_rotate_z = rotation
+
+    @classmethod
+    def next_light_rotation(cls):
+        handle = bpy.context.space_data.shading
+        all_rotations = ROTATIONS[handle.studio_light]
+        current = math.degrees(handle.studiolight_rotate_z)
+
+        rotations = list(filter(lambda i: i > current+1, all_rotations))
+        picked = min(rotations) if rotations else min(all_rotations)
+        handle.studiolight_rotate_z = math.radians(picked)
+
+    @classmethod
+    def previous_light_rotation(cls):
+        handle = bpy.context.space_data.shading
+        all_rotations = ROTATIONS[handle.studio_light]
+        current = math.degrees(handle.studiolight_rotate_z)
+
+        rotations = list(filter(lambda i: i < current-1, all_rotations))
+        picked = max(rotations) if rotations else max(all_rotations)
+        handle.studiolight_rotate_z = math.radians(picked)
 
     @classmethod
     def return_classes(cls):
@@ -192,7 +212,9 @@ class GodClass:
             cls._create_class(cls.pick_engine_workbench),
             cls._create_class(cls.pick_engine_eevee),
             cls._create_class(cls.pick_engine_cycles),
-            cls._create_class(cls.rotate_studio_light),
+            cls._create_class(cls.reset_light_rotation),
+            cls._create_class(cls.next_light_rotation),
+            cls._create_class(cls.previous_light_rotation),
             cls._create_class(cls.toggle_quality)]
 
 
@@ -255,7 +277,7 @@ def register_light_property():
         for space in area.spaces:
             if space.type == 'VIEW_3D':
                 space.shading.studio_light = bpy.context.scene.studio_light
-                GodClass.rotate_studio_light()
+                GodClass.reset_light_rotation()
 
     bpy.types.Scene.studio_light = bpy.props.EnumProperty(
         name="StudioLight",
@@ -285,9 +307,14 @@ class UI(bpy.types.Panel):
         col = layout.column(align=True)
         col.prop(context.scene, "studio_light", text="Light")
 
-        split = col.split(factor=0.7)
+        split = col.split(factor=0.6)
         split.prop(bpy.context.space_data.shading, 'studiolight_rotate_z')
-        split.operator(f"object.rotate_studio_light", text="Set")
+        subrow = split.row(align=True)
+        subrow.operator(f"object.previous_light_rotation",
+                        text="", icon="TRIA_LEFT")
+        subrow.operator(f"object.reset_light_rotation", text="Reset")
+        subrow.operator(f"object.next_light_rotation",
+                        text="", icon="TRIA_RIGHT")
         col.prop(bpy.data.scenes["Scene"].render, 'preview_pixel_size')
         col.prop(bpy.data.scenes["Scene"].render, 'simplify_subdivision')
 

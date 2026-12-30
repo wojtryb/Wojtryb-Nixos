@@ -12,13 +12,20 @@ bl_info = {
 }
 
 
+class Separator:
+    pass
+
+
+ROT_DICT = dict[str | Separator, float]
+
+
 class Lights:
-    def __init__(self, grouped_rotations: dict[str, dict[str, float]]) -> None:
+    def __init__(self, grouped_rotations: dict[str, ROT_DICT]) -> None:
         self.grouped_rotations = grouped_rotations
 
     @property
-    def rotations(self) -> dict[str, float]:
-        ret: dict[str, float] = {}
+    def rotations(self) -> ROT_DICT:
+        ret: ROT_DICT = {}
         for group in self.grouped_rotations.values():
             ret.update(group)
         return ret
@@ -34,17 +41,21 @@ ROTATIONS = Lights({
     "STUDIO": {
         "photo_studio_loft_hall_8k.exr": 107.0,
         "studio_small_01_8k.exr": -15.0,
+        Separator(): 0.0,
         "ferndale_studio_10_4k.exr": -83.0,
         "ferndale_studio_02_4k.exr": 15.2,
         "ferndale_studio_04_4k.exr": 0.0,
         "ferndale_studio_12_4k.exr": -20.0,
+        Separator(): 0.0,
         "studio_small_08_8k.exr": 0.0,
         "pav_studio_02_4k.exr": 0.0,
-        "wooden_studio_07_4k.exr": 0.0,
+        Separator(): 0.0,
+        "wooden_studio_07_4k.exr": 45.0,
         "wooden_studio_10_4k.exr": 0.0,
     },
     "HARD OUTSIDE": {
         "cape_hill_8k.exr": 63.0,
+        Separator(): 0.0,
         "studio_garden_4k.exr": 119.0,
         "chinese_garden_4k.exr": 0.0,
         "pond_4k.exr": 0.0,
@@ -52,8 +63,10 @@ ROTATIONS = Lights({
     "BEACH": {
         "spiaggia_di_mondello_8k.exr": 11.6,
         "alkantstrand_radio_station_2k.exr": 0.0,
+        Separator(): 0.0,
         "fransmanshoek_hill_2k.exr": -26.6,
         "jongersfontein_rocks_2_2k.exr": 159.0,
+        Separator(): 0.0,
         "lighthouse_top_2k.exr": 0.0,
         "st_blaize_cafe_01_2k.exr": 0.0,
         "st_blaize_cafe_02_2k.exr": 0.0,
@@ -61,9 +74,16 @@ ROTATIONS = Lights({
     "SOFT OUTSIDE": {
         "cannon_8k.exr": 0.0,
         "venice_sunset_8k.exr": -90.0,
-        "pool_4k.exr": -115.0,
         "snowy_forest_8k.exr": 0.0,
+        Separator(): 0.0,
         "historic_cloister_passage_8k.exr": 0.0,
+        "pool_4k.exr": -115.0,
+        Separator(): 0.0,
+        "urban_street_01_4k.exr": 50.1,
+        "urban_alley_01_4k.exr": -98.7,
+        "venetian_crossroads_4k.exr": -102.0,
+        "cobblestone_street_night_2k.exr": -74.6,
+        "red_wall_4k.exr": 60.0,
     },
 })
 
@@ -180,13 +200,14 @@ def register_light_property():
     def create_menu_entry(name: str, count: int):
         words = name.split("_")[:-1:]
         display_name = " ".join([word.capitalize() for word in words])
+        icon_id = bpy.context.preferences.studio_lights[name]
         return (
             name,
             display_name,
             name,
-            bpy.types.UILayout.icon(bpy.context.preferences.studio_lights[name]),
+            bpy.types.UILayout.icon(icon_id),
             count)
-    
+
     def get_lights(scene, context):
         fetched_lights = []
         for full_path in bpy.context.preferences.studio_lights:
@@ -198,6 +219,9 @@ def register_light_property():
         for group, lights in ROTATIONS.grouped_rotations.items():
             items.append(("", group, group))
             for light in lights.keys():
+                if isinstance(light, Separator):
+                    items.append(None)
+                    continue
                 if light in fetched_lights:
                     items.append(create_menu_entry(light, next(c)))
 
@@ -206,7 +230,7 @@ def register_light_property():
             if light not in ROTATIONS.rotations:
                 unassigned.append(create_menu_entry(light, next(c)))
         if unassigned:
-            items.append(("", "Unassigned", "Unassigned"))
+            items.append(("", "UNASSIGNED", "UNASSIGNED"))
             items.extend(unassigned)
 
         return items
@@ -245,7 +269,7 @@ def register_light_property():
 # ------------------------------------------------------------------------
 
 class UI(bpy.types.Panel):
-    bl_idname = "object.core_settings_panel"
+    bl_idname = "SCENE_CORE_SETTINGS"
     bl_label = "Core Settings"
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
